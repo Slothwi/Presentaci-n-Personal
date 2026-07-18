@@ -55,24 +55,7 @@
         <h2>Proyectos</h2>
         <p>Algo de lo que he estado trabajando.</p>
         <br />
-        <div class="carousel-container">
-          <div class="carousel">
-            <div class="card">
-              <i class="fa-solid fa-car-side"></i>
-              <a href="https://github.com/Slothwi/market-vite" target="_blank"
-                >AutoParts (Front)</a
-              >
-            </div>
-            <div class="card">
-              <i class="fa-solid fa-folder-tree"></i>
-              <a
-                href="https://github.com/Slothwi/gestor-documental-nuevo"
-                target="_blank"
-                >Gestor Documental (Pendiente)</a
-              >
-            </div>
-          </div>
-        </div>
+        <div id="repo-list" class="repo-grid"></div>
       </section>
 
       <section id="contacto" class="hidden">
@@ -107,9 +90,7 @@
         const sections = document.querySelectorAll("main section");
         const footer = document.querySelector("footer");
         const perfilFoto = document.getElementById("perfil-foto");
-        const carousel = document.querySelector(".carousel");
-        const nextBtn = document.getElementById("nextBtn");
-        const prevBtn = document.getElementById("prevBtn");
+        const repoList = document.getElementById("repo-list");
         const toggleBtn = document.getElementById("darkModeToggle");
 
         document.body.classList.add("solo-header");
@@ -147,18 +128,26 @@
           document.body.classList.add("solo-header");
         });
 
-        if (carousel && nextBtn && prevBtn) {
-          const cardsPerPage = 3;
-          const cardWidth = 212;
-
-          function updateCarousel(direction) {
-            const scrollAmount = cardWidth * cardsPerPage;
-            carousel.scrollLeft += direction * scrollAmount;
-          }
-
-          nextBtn.addEventListener("click", () => updateCarousel(1));
-          prevBtn.addEventListener("click", () => updateCarousel(-1));
-        }
+        fetch("https://api.github.com/users/Slothwi/repos?sort=updated&per_page=100")
+          .then((r) => r.json())
+          .then((repos) => {
+            repos
+              .filter((r) => !r.fork)
+              .forEach((repo) => {
+                const a = document.createElement("a");
+                a.href = repo.html_url;
+                a.target = "_blank";
+                a.className = "repo-card";
+                a.innerHTML = `
+                  <strong>${repo.name}</strong>
+                  <span>${repo.description || "Sin descripción"}</span>
+                `;
+                repoList.appendChild(a);
+              });
+          })
+          .catch(() => {
+            repoList.innerHTML = "<p>No se pudieron cargar los repositorios.</p>";
+          });
 
         toggleBtn.addEventListener("click", () => {
           document.body.classList.toggle("dark-mode");
